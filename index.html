@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru" data-theme="drive">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b16">
+<title>GoslingGUI — Night Drive</title>
+<meta name="description" content="Минималистичные ночные часы и режим фокусировки.">
+<style>
+*{box-sizing:border-box} :root{font-family: "Segoe UI", "Helvetica Neue",Arial,sans-serif;color-scheme:dark;--bg:#090b15;--accent:#ff8dac;--glow:#f74791;--light:#f5e5ed;--muted:#b3a5b8;--line:#ffffff22;--horizon:#842b67;--surface:#14111d9e}
+:root[data-theme=replicant]{--bg:#14120f;--accent:#efb76b;--glow:#ef8e36;--light:#f5e5d3;--muted:#bbb1a2;--horizon:#95522b;--surface:#201a15a6}
+body{margin:0;background:var(--bg);color:var(--light);min-height:100svh;transition:background .8s,color .8s;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 63%,color-mix(in srgb,var(--horizon) 24%,transparent) 0%,transparent 65%),linear-gradient(180deg,var(--bg) 0%,var(--bg) 44%,color-mix(in srgb,var(--bg) 60%,var(--horizon)) 87%,var(--bg) 100%);transition:background .8s}
+.ambient:after{content:"";position:absolute;inset:0;opacity:.12;background:repeating-linear-gradient(0deg,#000 0px,#000 1px,transparent 1px,transparent 5px);mask-image:linear-gradient(transparent 8%,black 58%,transparent)}
+.horizon{position:absolute;left:-15%;width:130%;top:67%;height:1px;background:var(--accent);opacity:.28;box-shadow:0 0 46px 8px var(--glow)}
+.city{position:absolute;left:0;right:0;bottom:33%;height:30%;display:flex;align-items:flex-end;justify-content:center;opacity:.38;gap:3px;mask-image:linear-gradient(to right,black,transparent 50%,black)}
+.city i{width:var(--w);height:var(--h);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,var(--accent)),var(--bg));border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent);position:relative}
+.city i:before{content:"";position:absolute;inset:7px 3px;background:repeating-linear-gradient(0deg,transparent 0px,transparent 10px,var(--accent) 11px,transparent 12px);opacity:.23;mask-image:repeating-linear-gradient(90deg,black 0px,black 3px,transparent 3px,transparent 9px)}
+.gridfloor{position:absolute;left:-60%;width:220%;top:67%;height:70%;transform:perspective(310px) rotateX(60deg);transform-origin:center top;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:45px 45px;opacity:.18;mask-image:linear-gradient(black,transparent 75%)}
+.shell{position:relative;max-width:1480px;min-height:100svh;margin:auto;display:flex;flex-direction:column;padding:clamp(20px,4vw,55px);gap:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.brand{font-size:clamp(1.1rem,2.3vw,1.55rem);font-weight:500;letter-spacing:-.05em;white-space:nowrap}.brand span{color:var(--accent);font-weight:300}.brand small{display:block;color:var(--muted);font:10px/1.5 monospace;letter-spacing:.24em;margin-top:5px}
+.controls{display:flex;align-items:center;gap:7px}
+.theme-picker{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.theme-picker button{white-space:nowrap;padding:9px 13px;font-size:12px;letter-spacing:.08em;border:1px solid transparent;border-radius:4px;color:var(--muted)}
+.theme-picker button[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.icon{width:42px;height:42px;border:1px solid var(--line);border-radius:7px;color:var(--muted);display:grid;place-items:center;font-size:23px}
+.icon:hover{color:var(--accent);border-color:var(--accent)}
+main{flex:1;display:grid;place-items:center;text-align:center;padding:clamp(24px,6vh,70px) 0;position:relative}
+.hero{width:100%;max-width:800px}
+.date{font-size:clamp(12px,1.5vw,15px);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 15px}
+.time{display:flex;align-items:baseline;justify-content:center;gap:clamp(8px,2vw,20px);color:var(--accent);text-shadow:0 0 30px color-mix(in srgb,var(--glow) 34%,transparent);font-variant-numeric:tabular-nums}
+.clock{font-family:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;font-weight:200;font-size:clamp(4.5rem,15.2vw,12.5rem);line-height:1;letter-spacing:-.06em}.seconds{font-size:clamp(1.3rem,4vw,3rem);font-weight:200;opacity:.55}
+.status{color:var(--muted);letter-spacing:.2em;font-size:11px;margin:17px auto 0;display:flex;align-items:center;justify-content:center;gap:11px}
+.status:before,.status:after{content:"";display:block;width:40px;height:1px;background:var(--line)}
+.quote{font-size:clamp(1.05rem,2.2vw,1.5rem);font-weight:300;letter-spacing:.02em;line-height:1.55;min-height:3em;max-width:520px;margin:33px auto 14px;transition:opacity .25s;color:var(--light)}
+.action{font-size:13px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:4px;padding:12px 23px;color:var(--accent);letter-spacing:.1em;background:color-mix(in srgb,var(--bg) 72%,transparent);transition:background .3s,box-shadow .3s}
+.action:hover{background:color-mix(in srgb,var(--accent) 12%,var(--bg));box-shadow:0 0 20px color-mix(in srgb,var(--glow) 17%,transparent)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding-top:20px}
+.focus{display:flex;gap:22px;align-items:center}.focus-info{text-align:left;min-width:110px}.focus-info b{display:block;font-weight:500;font-size:.95rem;margin-bottom:6px}.focus-info small{color:var(--muted);font-size:13px}
+.timer{font-size:2rem;color:var(--accent);font-weight:300;letter-spacing:.04em;font-variant-numeric:tabular-nums;min-width:105px}select{font:inherit;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px} .control-buttons{display:flex;gap:8px}.secondary{font-size:13px;border:1px solid var(--line);color:var(--muted);padding:10px 15px;border-radius:4px;min-height:40px}.secondary:hover{color:var(--accent);border-color:var(--accent)}
+.progress{height:2px;background:var(--line);margin-top:7px;width:100%;min-width:100px}.progress i{display:block;height:100%;background:var(--accent);width:0}
+footer .hint{color:var(--muted);font-size:12px;white-space:nowrap;letter-spacing:.05em}
+@media(max-width:700px){.shell{padding:20px;gap:12px}header{gap:12px;flex-wrap:wrap;padding-bottom:15px}.theme-picker button{padding:9px 10px}.brand small{display:none}.icon{width:38px;height:38px}main{padding:28px 0}.date{letter-spacing:.13em}.clock{font-size:clamp(4.5rem,18.3vw,8rem)}.quote{margin-top:27px}.focus{display:grid;grid-template-columns:1fr auto;gap:14px;width:100%}.focus-info{min-width:0}.control-buttons{justify-content:flex-end}.timer{justify-self:end;text-align:right}.hint{display:none}footer{padding-top:14px}.city{height:24%}}
+@media(max-width:390px){.theme-picker button{font-size:11px;padding:8px}.shell{padding:14px}.controls{gap:5px}.brand{font-size:1.08rem}.icon{width:34px;height:34px}.secondary{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Original film imagery. Separate gradients preserve legibility without blurring the frames. */
+.ambient{background:var(--bg)}
+.ambient:after{opacity:.05}
+.scene-image{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:var(--position,50% 50%);animation:scene-in .6s ease both}
+.scene-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,13,.83),transparent 29%,transparent 55%,rgba(8,8,13,.85)),linear-gradient(90deg,rgba(8,8,13,.12),rgba(8,8,13,.16) 38%,rgba(8,8,13,.65) 72%,rgba(8,8,13,.57));}
+:root[data-side=left] .scene-shade{background:linear-gradient(180deg,rgba(8,8,13,.83),transparent 29%,transparent 55%,rgba(8,8,13,.85)),linear-gradient(90deg,rgba(8,8,13,.68),rgba(8,8,13,.52) 35%,rgba(8,8,13,.1) 65%)}
+:root[data-side=center] .scene-shade{background:linear-gradient(180deg,rgba(8,8,13,.84),rgba(8,8,13,.15) 20%,rgba(8,8,13,.48) 45%,rgba(8,8,13,.8) 100%)}
+:root[data-side=right] main{justify-items:end}
+:root[data-side=left] main{justify-items:start}
+:root[data-side=center] main{justify-items:center}
+.hero{max-width:min(760px,54vw);text-shadow:0 2px 18px #000b}
+:root[data-side=center] .hero{max-width:760px}
+.clock{font-size:clamp(4rem,11.8vw,10rem)}
+.time{filter:drop-shadow(0 3px 16px #000a)}
+.quote{font-size:clamp(1.1rem,2.1vw,1.55rem);margin:29px auto 4px;min-height:0;font-weight:400;line-height:1.45}
+.translation{color:#e4dbe1;font-size:clamp(.85rem,1.4vw,1rem);margin:0 auto 10px;line-height:1.55;text-shadow:0 2px 10px #000;max-width:520px}
+.quote-credit,.scene-credit{color:#ddd3db;font-size:12px;line-height:1.4;text-decoration:none}
+.quote-credit:hover,.scene-credit:hover{text-decoration:underline;color:var(--accent)}
+.scene-credit{display:inline-block;margin-top:12px;color:#c5bec8}
+.scene-controls{display:flex;justify-content:center;align-items:center;margin-top:20px;gap:8px;flex-wrap:wrap}
+.action{background:#0b0b16ad;border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+footer .hint{color:#ddd6df}
+.theme-picker,.icon,select,.secondary{background:#11101ba8}
+header,footer{border-color:#ffffff30}
+@keyframes scene-in{from{opacity:.35}to{opacity:1}}
+@media(max-width:700px){
+ .scene-image{object-position:var(--mobile-position,50% 50%)}
+ .ambient .scene-shade,:root[data-side=left] .scene-shade,:root[data-side=center] .scene-shade{background:linear-gradient(180deg,rgba(8,8,13,.83),rgba(8,8,13,.08) 18%,rgba(8,8,13,.04) 31%,rgba(8,8,13,.78) 58%,rgba(8,8,13,.90) 100%)}
+ :root[data-side=left] main,:root[data-side=right] main,:root[data-side=center] main{place-items:end center;padding:clamp(125px,25vh,220px) 0 15px}
+ .hero,:root[data-side=center] .hero{max-width:100%}
+ .clock{font-size:clamp(4.5rem,18.3vw,8rem)}
+ .quote{margin-top:20px}.scene-controls{margin-top:16px}.scene-credit{margin-top:9px}
+}
+@media(prefers-reduced-motion:reduce){.scene-image{animation:none}}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><img class="scene-image" id="sceneImage" alt="" src="scenes/drive-car.jpg"><div class="scene-shade"></div></div>
+<div class="shell">
+<header>
+<div class="brand">Gosling<span>GUI</span><small>NIGHT INTERFACE</small></div>
+<div class="controls">
+<div class="theme-picker" aria-label="Цветовой режим"><button type="button" data-theme="drive" aria-pressed="true">DRIVE</button><button type="button" data-theme="replicant" aria-pressed="false">2049</button></div>
+<button class="icon" id="full" title="Полноэкранный режим" aria-label="Полноэкранный режим">⛶</button>
+</div></header>
+<main><div class="hero">
+<p class="date" id="date"></p>
+<div class="time" aria-label="Текущее время"><span class="clock" id="clock">--:--</span><span class="seconds" id="seconds">--</span></div>
+<div class="status" id="zone">МЕСТНОЕ ВРЕМЯ</div>
+<p class="quote" id="quote" lang="en"></p>
+<p class="translation" id="translation"></p>
+<a class="quote-credit" id="quoteCredit" target="_blank" rel="noopener noreferrer"></a>
+<div class="scene-controls"><button type="button" class="action" id="next">Следующая цитата</button><button type="button" class="action" id="nextScene">Следующий кадр</button></div>
+<a class="scene-credit" id="sceneCredit" target="_blank" rel="noopener noreferrer"></a>
+</div></main>
+<footer><div class="focus">
+<div class="focus-info"><b>Режим фокуса</b><small id="focusStatus">Готов к запуску</small></div>
+<div><div class="timer" id="timer">25:00</div><div class="progress" aria-hidden="true"><i id="progress"></i></div></div>
+<select id="duration" aria-label="Длительность фокуса"><option value="5">5 мин</option><option value="15">15 мин</option><option value="25" selected>25 мин</option><option value="45">45 мин</option></select>
+<div class="control-buttons"><button class="secondary" id="start">Начать</button><button class="secondary" id="reset">Сброс</button></div>
+</div><div class="hint">Пробел — новая цитата</div></footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const films={
+ drive:{
+   title:'Драйв (2011)', character:'Водитель', quoteSource:'https://www.imdb.com/title/tt0780504/quotes/',
+   quotes:[
+    ['I drive.','Я вожу машину.'],
+    ['You give me a time and a place.','Назови время и место.'],
+    ["I have to go somewhere and I don't think I can come back.",'Мне нужно кое-куда уйти, и я не думаю, что смогу вернуться.']
+   ],
+   scenes:[
+    {file:'drive-car.jpg',name:'TMDB',url:'https://www.themoviedb.org/movie/64690-drive/images/backdrops',side:'right',position:'50% 50%',mobile:'27% 50%'},
+    {file:'drive-motel.jpg',name:'Los Angeles Times',url:'https://www.latimes.com/entertainment-arts/movies/newsletter/2025-07-11/drive-gosling-refn-heather-mcadams-scratchman-vecchiali-rose-la-rose-day-after-television-event-feuillade-vampires',side:'left',position:'65% 50%',mobile:'79% 50%'},
+    {file:'drive-city.webp',name:'Scene Still',url:'https://www.scenestill.com/films/64690',side:'center',position:'50% 50%',mobile:'50% 50%'}
+   ]
+ },
+ replicant:{
+   title:'Бегущий по лезвию 2049 (2017)',character:'Кей',quoteSource:'https://www.imdb.com/title/tt1856101/quotes/',
+   quotes:[
+    ["I have memories, but they're not real.",'У меня есть воспоминания, но они ненастоящие.'],
+    ['To be born is to have a soul, I guess.','Думаю, родиться — значит иметь душу.'],
+    ['Go meet your daughter.','Иди к своей дочери.'],
+    ['To strangers.','За незнакомцев.','https://assets.scriptslug.com/live/pdf/scripts/blade-runner-2049.pdf#page=87']
+   ],
+   scenes:[
+    {file:'2049-k.jpg',name:'Foundry',url:'https://www.foundry.com/insights/film-tv/texturing-blade-runner',side:'right',position:'50% 50%',mobile:'35% 50%'},
+    {file:'2049-pillars.jpg',name:'Empire',url:'https://www.empireonline.com/movies/reviews/blade-runner-2049-review/',side:'right',position:'50% 50%',mobile:'28% 50%'},
+    {file:'2049-city.webp',name:'The Art of VFX',url:'https://www.artofvfx.com/blade-runner-2049-paul-lambert-vfx-supervisor-double-negative/',side:'center',position:'50% 50%',mobile:'62% 50%'}
+   ]
+ }
+};
+let activeFilm='drive';const cursors={drive:{quote:0,scene:0},replicant:{quote:0,scene:0}};
+function renderQuote(){const film=films[activeFilm],q=film.quotes[cursors[activeFilm].quote];$('quote').textContent='“'+q[0]+'”';$('translation').textContent=q[1];$('quoteCredit').textContent=film.character+' · '+film.title+' · оригинал / перевод';$('quoteCredit').href=q[2]||film.quoteSource;}
+function renderScene(){const film=films[activeFilm],idx=cursors[activeFilm].scene,scene=film.scenes[idx],img=$('sceneImage');document.documentElement.dataset.side=scene.side;img.style.setProperty('--position',scene.position);img.style.setProperty('--mobile-position',scene.mobile);if(!img.src.endsWith('/'+scene.file))img.src='scenes/'+scene.file;$('sceneCredit').textContent='Кадр '+(idx+1)+'/'+film.scenes.length+' · '+scene.name;$('sceneCredit').href=scene.url;}
+function next(){const c=cursors[activeFilm];c.quote=(c.quote+1)%films[activeFilm].quotes.length;renderQuote()}
+function nextScene(){const c=cursors[activeFilm];c.scene=(c.scene+1)%films[activeFilm].scenes.length;renderScene()}
+$('next').addEventListener('click',next);$('nextScene').addEventListener('click',nextScene);
+function tick(){const d=new Date();$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d);$('seconds').textContent=String(d.getSeconds()).padStart(2,'0');$('date').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);}
+tick();setInterval(tick,250);
+function setTheme(t){activeFilm=t;document.documentElement.dataset.theme=t;renderQuote();renderScene();document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===t)));try{localStorage.setItem('gosling-theme',t)}catch{}}
+document.querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+let savedTheme='drive';try{const t=localStorage.getItem('gosling-theme');if(['drive','replicant'].includes(t))savedTheme=t}catch{}setTheme(savedTheme);
+const full=$('full'); if(!document.fullscreenEnabled){full.hidden=true;full.style.display='none'}else{full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});document.addEventListener('fullscreenchange',()=>full.setAttribute('aria-label',document.fullscreenElement?'Выйти из полноэкранного режима':'Полноэкранный режим'))}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();next()}});
+let total=25*60, remaining=total, end=null;
+function renderTimer(){let shown=Math.max(0,remaining);$('timer').textContent=String(Math.floor(shown/60)).padStart(2,'0')+':'+String(shown%60).padStart(2,'0');$('progress').style.width=(100*(total-shown)/total)+'%';$('start').textContent=end?'Пауза':shown===0?'Начать':shown===total?'Начать':'Продолжить';$('duration').disabled=!!end;}
+function reset(){end=null;total=Number($('duration').value)*60;remaining=total;$('focusStatus').textContent='Готов к запуску';renderTimer();}
+function updateTimer(){if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));if(!remaining){end=null;$('focusStatus').textContent='Сеанс завершён';}renderTimer();}}
+$('start').addEventListener('click',()=>{if(end){updateTimer();end=null;$('focusStatus').textContent='Пауза';}else{if(!remaining)reset();end=Date.now()+remaining*1000;$('focusStatus').textContent='Фокус включён';}renderTimer()});
+$('reset').addEventListener('click',reset);$('duration').addEventListener('change',reset);setInterval(updateTimer,200);renderTimer();
+</script>
+</body></html>
